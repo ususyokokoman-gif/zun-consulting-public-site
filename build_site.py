@@ -141,7 +141,7 @@ css_path.write_text(old_css+'''\n/* TRUST-FIRST REFINEMENTS */
 ''',encoding='utf-8')
 (ROOT/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
 (ROOT/'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'''+''.join('<url><loc>'+SITE+route+'</loc></url>' for route in ('','services/','cases/','about/','contact/'))+'</urlset>',encoding='utf-8')
-(ROOT/'README.md').write_text('''# Zun Consulting Website (v4)\n\n初期案の深緑・生成り・明朝体と左右分割のビジュアルを維持しつつ、AI的な抽象コピー・英語装飾・架空の資料イラストを廃止。\n\n- `index.html` トップ\n- `services/index.html` 支援内容\n- `cases/index.html` 相談事例（到達点と未確認事項を分離）\n- `about/index.html` 担当者について\n- `contact/index.html` 相談受付について\n- `assets/style.css` アクセシブルなレスポンシブスタイル\n- `assets/main.js` モバイルメニュー\n\n開業準備中のため、全ページ noindex/nofollow、robots.txt でインデックスを抑止。連絡先・料金など未確認情報は掲載しない。公開前に本人情報・事例公開の同意範囲・利益相反を確認。\n\n`python build_site.py` で共通ヘッダーとページ本文を再生成します。特別なビルド依存は不要です。\n''',encoding='utf-8')
+(ROOT/'README.md').write_text('''# Zun Consulting Website (v5)\n\n初期案の深緑・生成り・明朝体と左右分割のビジュアルを維持しつつ、AI的な抽象コピー・英語装飾・架空の資料イラストを廃止。\n\n- `index.html` トップ\n- `services/index.html` 支援内容\n- `cases/index.html` 相談事例（到達点と未確認事項を分離）\n- `about/index.html` 担当者について\n- `contact/index.html` 相談受付について\n- `assets/style.css` アクセシブルなレスポンシブスタイル\n- `assets/main.js` モバイルメニュー\n\n開業準備中のため、全ページ noindex/nofollow、robots.txt でインデックスを抑止。連絡先・料金など未確認情報は掲載しない。公開前に本人情報・事例公開の同意範囲・利益相反を確認。\n\n`python build_site.py` で共通ヘッダーとページ本文を再生成します。特別なビルド依存は不要です。\n''',encoding='utf-8')
 # Remove prior AI-like illustrated assets from deployable site.
 for name in ('assets/hero-art.svg','assets/og.png','assets/og.svg'):
     f=ROOT/name
@@ -150,4 +150,39 @@ for name in ('assets/hero-art.svg','assets/og.png','assets/og.svg'):
 for old,new in (('service','services'),('approach','about')):
     p=ROOT/old/'index.html'
     p.write_text(f'<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=../{new}/"><title>移動しました | Zun Consulting</title></head><body><p>ページは<a href="../{new}/">こちら</a>へ移動しました。</p></body></html>',encoding='utf-8')
-print('Built v4 pages')
+# Shared typography correction; generated styles and standalone preview stay consistent.
+css_path.write_text(css_path.read_text(encoding='utf-8') + '\n' + '''/* READABILITY TUNING — v5: sizes only; preserve the v4 design and spacing */
+body{font-size:16px}
+.nav a{font-size:14px}
+.brand-sub,.header .brand-sub,.footer .brand-sub{font-size:12px}
+.eyebrow,.hero-kicker{font-size:14px}
+.hero-lead{font-size:17px}
+.arrow-link,.contact-cta{font-size:15px}
+.topics-overline,.topics-foot{font-size:14px}
+.hero-bottom-in,.section-index{font-size:13px}
+.section-intro,.needs-list p,.service-desc{font-size:16px}
+.needs-note,.about-note{font-size:14px!important}
+.case-category,.case-detail .status{font-size:13px}
+.case-teaser,.case-detail p,.method-step p{font-size:15px}
+.case-read,.case-detail .case-type,.detail-sub h3,.detail-sub p{font-size:14px}
+.breadcrumb,.footer-bottom{font-size:13px}
+.footer-nav{font-size:14px}
+.notice,.quiet{font-size:14px}
+.back-link a{font-size:14px}
+@media(max-width:760px){
+  .nav a{font-size:16px}
+  .brand-sub,.header .brand-sub,.footer .brand-sub{font-size:11px}
+  .hero-kicker{font-size:13px}
+  .hero-lead{font-size:16px}
+  .section-intro,.needs-list p,.service-desc,.case-teaser{font-size:15px}
+  .needs-note{font-size:14px}
+  .method-step p{font-size:14px}
+  .about-body p,.contact-band p,.page-hero p{font-size:15px}
+  .case-category{font-size:13px}
+  .topics-foot{font-size:14px}
+}
+''', encoding='utf-8')
+# Document the font adjustment in the generated README as well.
+readme_path = ROOT/'README.md'
+readme_path.write_text(readme_path.read_text(encoding='utf-8') + '\n## 読みやすさ調整 (v5)\n\n色・レイアウト・大見出しはv4を維持し、本文・ナビ・補足テキストを14〜17px中心に調整。`build_site.py` 内の `READABILITY TUNING` が正本です。\n', encoding='utf-8')
+print('Built v5 pages (v4 design with legible type)')
